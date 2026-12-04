@@ -1,0 +1,121 @@
+/* prettier-ignore */
+@import "tailwindcss";
+
+/* prettier-ignore */
+:root {
+  color-scheme: dark;
+
+  /* Cine Noche — Surfaces */
+  --bg-canvas: #0E0D0C;
+  --bg-surface: #171513;
+  --bg-elevated: #211E1B;
+
+  /* Cine Noche — Borders */
+  --border-subtle: #2E2924;
+  --border-accent: #D4A373;
+
+  /* Cine Noche — Typography Colors */
+  --text-primary: #F5F0E8;
+  --text-secondary: #A69D91;
+  --text-muted: #6E665C;
+
+  /* Cine Noche — Accents & Semantic Status */
+  --accent-amber: #D4A373;
+  --accent-rose: #C97B63;
+  --status-sage: #7A9E7E;
+  --status-danger: #D96B6B;
+
+  /* Spacing Scale */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Border Radius Scale */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  /* Editorial Font Stacks */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Elevation */
+  --shadow-cine: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* prettier-ignore */
+@theme {
+  --color-aurea-canvas: #0E0D0C;
+  --color-aurea-surface: #171513;
+  --color-aurea-elevated: #211E1B;
+  --color-aurea-border: #2E2924;
+  --color-aurea-border-accent: #D4A373;
+  --color-aurea-text: #F5F0E8;
+  --color-aurea-text-secondary: #A69D91;
+  --color-aurea-text-muted: #6E665C;
+  --color-aurea-amber: #D4A373;
+  --color-aurea-rose: #C97B63;
+  --color-aurea-sage: #7A9E7E;
+  --color-aurea-danger: #D96B6B;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --shadow-cine: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+}
+
+@keyframes aurea-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.aurea-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(33, 30, 27, 0.65) 0%,
+    rgba(212, 163, 115, 0.14) 50%,
+    rgba(33, 30, 27, 0.65) 100%
+  );
+  background-size: 200% 100%;
+  animation: aurea-shimmer 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .aurea-shimmer {
+    animation: none !important;
+    background-image: none;
+    background-color: var(--bg-elevated);
+  }
+}
