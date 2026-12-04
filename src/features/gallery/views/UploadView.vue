@@ -9,7 +9,8 @@ const pipelineStages = [
   {
     step: '01',
     title: 'Lectura EXIF local & Privacidad GPS',
-    detail: 'Extracción de fecha de captura original, cámara/lente y limpieza opcional de coordenadas antes de salir del dispositivo.',
+    detail:
+      'Extracción de fecha de captura original, cámara/lente y limpieza opcional de coordenadas antes de salir del dispositivo.',
   },
   {
     step: '02',
@@ -19,12 +20,14 @@ const pipelineStages = [
   {
     step: '03',
     title: 'Reserva atómica de cuota (upload_sessions FOR UPDATE)',
-    detail: 'Verifica espacio libre respetando la reserva personal intocable de 2 GB por cuenta de Google Drive.',
+    detail:
+      'Verifica espacio libre respetando la reserva personal intocable de 2 GB por cuenta de Google Drive.',
   },
   {
     step: '04',
     title: 'Subida reanudable + Verificación de propiedad en servidor',
-    detail: 'Sesión firmada hacia Google Drive Standard Tier ($0) y confirmación de integridad antes de indexar.',
+    detail:
+      'Sesión firmada hacia Google Drive Standard Tier ($0) y confirmación de integridad antes de indexar.',
   },
 ];
 </script>
@@ -82,7 +85,9 @@ const pipelineStages = [
           <div class="flex items-start gap-3">
             <EyeOff :size="18" class="mt-0.5 shrink-0 text-[#7A9E7E]" aria-hidden="true" />
             <div>
-              <p class="text-sm font-medium text-[#F5F0E8]">Limpiar coordenadas EXIF GPS al ingerir</p>
+              <p class="text-sm font-medium text-[#F5F0E8]">
+                Limpiar coordenadas EXIF GPS al ingerir
+              </p>
               <p class="mt-0.5 text-xs text-[#A69D91]">
                 Protege ubicaciones sensibles antes de almacenar el archivo original.
               </p>
@@ -108,9 +113,13 @@ const pipelineStages = [
       </div>
 
       <!-- Cola EXIF & Pipeline de Integridad -->
-      <aside class="space-y-4 rounded-[20px] border border-[#2E2924] bg-[#171513] p-6 lg:col-span-5">
+      <aside
+        class="space-y-4 rounded-[20px] border border-[#2E2924] bg-[#171513] p-6 lg:col-span-5"
+      >
         <div class="flex items-center justify-between">
-          <span class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-xs text-[#D4A373]">
+          <span
+            class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-xs text-[#D4A373]"
+          >
             <FileText :size="14" aria-hidden="true" />
             <span>ARQUITECTURA DE COLA EXIF</span>
           </span>
@@ -124,14 +133,18 @@ const pipelineStages = [
             class="rounded-[14px] border border-[#2E2924] bg-[#211E1B] p-3.5"
           >
             <div class="flex items-center gap-2">
-              <span class="font-['JetBrains_Mono'] text-[11px] text-[#D4A373]">{{ stage.step }}</span>
+              <span class="font-['JetBrains_Mono'] text-[11px] text-[#D4A373]">{{
+                stage.step
+              }}</span>
               <h3 class="text-xs font-semibold text-[#F5F0E8]">{{ stage.title }}</h3>
             </div>
             <p class="mt-1 text-xs leading-relaxed text-[#A69D91]">{{ stage.detail }}</p>
           </li>
         </ol>
 
-        <div class="flex items-center gap-2 border-t border-[#2E2924] pt-3 font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">
+        <div
+          class="flex items-center gap-2 border-t border-[#2E2924] pt-3 font-['JetBrains_Mono'] text-[11px] text-[#A69D91]"
+        >
           <HardDrive :size="13" class="text-[#D4A373]" aria-hidden="true" />
           <span>Reserva mínima respetada: 2 GB libres por cuenta</span>
           <ShieldCheck :size="13" class="ml-auto text-[#7A9E7E]" aria-hidden="true" />

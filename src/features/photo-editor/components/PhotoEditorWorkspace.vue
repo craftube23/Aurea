@@ -20,7 +20,8 @@ const presets = ['Original', 'Cine Ámbar', 'Terciopelo Nocturno', 'Blanco & Pla
         Mesa de Revelado Fotográfico (D09)
       </h2>
       <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#A69D91]">
-        Edición no destructiva sobre lienzo <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">konva + vue-konva</code>
+        Edición no destructiva sobre lienzo
+        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">konva + vue-konva</code>
         prevista en Fase 5. Guarda siempre el archivo original intacto y genera derivado verificado.
       </p>
       <div class="mt-5 flex flex-wrap justify-center gap-2">
@@ -52,7 +53,13 @@ const presets = ['Original', 'Cine Ámbar', 'Terciopelo Nocturno', 'Blanco & Pla
           <span>Exposición</span>
           <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">+{{ exposure }}%</span>
         </span>
-        <input v-model.number="exposure" type="range" min="-50" max="50" class="w-full accent-[#D4A373]" />
+        <input
+          v-model.number="exposure"
+          type="range"
+          min="-50"
+          max="50"
+          class="w-full accent-[#D4A373]"
+        />
       </label>
 
       <label class="block space-y-1 text-xs text-[#A69D91]">
@@ -60,7 +67,13 @@ const presets = ['Original', 'Cine Ámbar', 'Terciopelo Nocturno', 'Blanco & Pla
           <span>Calidez Áurea</span>
           <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">+{{ warmth }}</span>
         </span>
-        <input v-model.number="warmth" type="range" min="0" max="40" class="w-full accent-[#D4A373]" />
+        <input
+          v-model.number="warmth"
+          type="range"
+          min="0"
+          max="40"
+          class="w-full accent-[#D4A373]"
+        />
       </label>
 
       <label class="block space-y-1 text-xs text-[#A69D91]">
@@ -68,7 +81,13 @@ const presets = ['Original', 'Cine Ámbar', 'Terciopelo Nocturno', 'Blanco & Pla
           <span>Grano Editorial 35mm</span>
           <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">{{ filmGrain }}%</span>
         </span>
-        <input v-model.number="filmGrain" type="range" min="0" max="35" class="w-full accent-[#D4A373]" />
+        <input
+          v-model.number="filmGrain"
+          type="range"
+          min="0"
+          max="35"
+          class="w-full accent-[#D4A373]"
+        />
       </label>
     </aside>
   </div>

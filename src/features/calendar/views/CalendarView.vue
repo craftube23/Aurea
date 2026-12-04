@@ -23,7 +23,11 @@ const upcomingDates = [
 <template>
   <section aria-labelledby="calendar-heading" data-testid="calendar-view" class="space-y-6">
     <header class="space-y-2 border-b border-[#2E2924] pb-5">
-      <PhaseArchitectureBadge phase="Fase 6" label="Efemérides &amp; Aperturas Programadas" tone="amber" />
+      <PhaseArchitectureBadge
+        phase="Fase 6"
+        label="Efemérides &amp; Aperturas Programadas"
+        tone="amber"
+      />
       <h1
         id="calendar-heading"
         class="font-['Cormorant_Garamond'] text-3xl font-semibold text-[#F5F0E8] sm:text-4xl"
@@ -48,7 +52,9 @@ const upcomingDates = [
           <span>{{ item.day }}</span>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5 font-['JetBrains_Mono'] text-[10px] text-[#7A9E7E] uppercase">
+          <div
+            class="flex items-center gap-1.5 font-['JetBrains_Mono'] text-[10px] text-[#7A9E7E] uppercase"
+          >
             <Lock v-if="item.kind === 'sealed'" :size="11" aria-hidden="true" />
             <Heart v-else :size="11" aria-hidden="true" />
             <span>{{ item.category }}</span>

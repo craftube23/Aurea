@@ -50,7 +50,9 @@ const curatedAlbums = [
           class="flex aspect-4/3 flex-col justify-between rounded-[14px] border border-[#2E2924] bg-[#211E1B] p-4"
         >
           <FolderHeart :size="18" class="text-[#D4A373]" aria-hidden="true" />
-          <span class="font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">{{ album.coverTone }}</span>
+          <span class="font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">{{
+            album.coverTone
+          }}</span>
         </div>
         <h2 class="mt-4 font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]">
           {{ album.title }}

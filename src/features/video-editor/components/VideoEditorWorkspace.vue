@@ -12,8 +12,10 @@ import { Scissors } from '@lucide/vue';
         Mesa de Montaje &amp; Recorte de Video (D11)
       </h2>
       <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#A69D91]">
-        Detección real de capacidades nativas en <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">MediaRecorder</code>
-        (WebM vs MP4 según navegador) y alternativa opcional <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">FFmpeg.wasm</code>
+        Detección real de capacidades nativas en
+        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">MediaRecorder</code> (WebM vs MP4 según
+        navegador) y alternativa opcional
+        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">FFmpeg.wasm</code>
         bajo carga diferida en Fase 5.
       </p>
     </div>
@@ -22,11 +24,15 @@ import { Scissors } from '@lucide/vue';
       <p class="font-['JetBrains_Mono'] text-xs text-[#D4A373]">ARQUITECTURA DE VIDEO D11</p>
       <div class="rounded-xl border border-[#2E2924] bg-[#211E1B] p-3.5 text-xs text-[#A69D91]">
         <p class="font-medium text-[#F5F0E8]">1. Recorte ligero en cliente</p>
-        <p class="mt-1">Puntos de entrada/salida y fundido suave sin recodificación pesada innecesaria.</p>
+        <p class="mt-1">
+          Puntos de entrada/salida y fundido suave sin recodificación pesada innecesaria.
+        </p>
       </div>
       <div class="rounded-xl border border-[#2E2924] bg-[#211E1B] p-3.5 text-xs text-[#A69D91]">
         <p class="font-medium text-[#F5F0E8]">2. Carga diferida de FFmpeg.wasm</p>
-        <p class="mt-1">No penaliza el bundle inicial; se descarga solo al solicitar transcodificación explícita.</p>
+        <p class="mt-1">
+          No penaliza el bundle inicial; se descarga solo al solicitar transcodificación explícita.
+        </p>
       </div>
     </aside>
   </div>

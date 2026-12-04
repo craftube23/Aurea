@@ -17,7 +17,9 @@ const tabs: readonly { id: StudioTab; label: string; code: string }[] = [
 
 <template>
   <section aria-labelledby="studio-heading" data-testid="creative-studio-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
         <PhaseArchitectureBadge
           phase="Fase 5"

@@ -21,7 +21,9 @@ import { Lock, ShieldCheck } from '@lucide/vue';
       <!-- Sello Superior -->
       <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="font-['Cormorant_Garamond'] text-3xl font-semibold tracking-[0.24em] text-[#F5F0E8]">
+          <p
+            class="font-['Cormorant_Garamond'] text-3xl font-semibold tracking-[0.24em] text-[#F5F0E8]"
+          >
             ÁUREA
           </p>
           <p class="mt-1 font-['JetBrains_Mono'] text-[11px] tracking-[0.16em] text-[#D4A373]">

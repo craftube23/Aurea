@@ -22,10 +22,14 @@ function isActive(targetPath: string): boolean {
       class="sticky top-0 z-30 flex items-center justify-between border-b border-[#2E2924] bg-[#171513]/95 px-4 py-3 backdrop-blur-md"
     >
       <RouterLink to="/inicio" class="flex flex-col">
-        <span class="font-['Cormorant_Garamond'] text-xl font-semibold tracking-[0.2em] text-[#F5F0E8]">
+        <span
+          class="font-['Cormorant_Garamond'] text-xl font-semibold tracking-[0.2em] text-[#F5F0E8]"
+        >
           ÁUREA
         </span>
-        <span class="flex items-center gap-1 font-['JetBrains_Mono'] text-[9px] tracking-[0.14em] text-[#D4A373]">
+        <span
+          class="flex items-center gap-1 font-['JetBrains_Mono'] text-[9px] tracking-[0.14em] text-[#D4A373]"
+        >
           <Lock :size="9" aria-hidden="true" />
           <span>ARCHIVO PRIVADO · $0 MODE</span>
         </span>

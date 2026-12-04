@@ -32,9 +32,15 @@ const filteredDreams = computed(() => {
 
 <template>
   <section aria-labelledby="bucket-heading" data-testid="bucket-list-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
-        <PhaseArchitectureBadge phase="Fase 6" label="Lista Compartida &amp; Vínculo a Álbum" tone="amber" />
+        <PhaseArchitectureBadge
+          phase="Fase 6"
+          label="Lista Compartida &amp; Vínculo a Álbum"
+          tone="amber"
+        />
         <h1
           id="bucket-heading"
           class="font-['Cormorant_Garamond'] text-3xl font-semibold text-[#F5F0E8] sm:text-4xl"
