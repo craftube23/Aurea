@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & PWA outputs
+dist/
+dist-ssr/
+dev-dist/
+*.local
+
+# Environment & Secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+.dev.vars
+workers/.dev.vars
+.wrangler/
+
+# Testing & QA artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Local Git Flow worktrees for parallel workers
+.worktrees/
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.tsbuildinfo
