@@ -9,12 +9,14 @@ const years = ['2026', '2025', '2024'];
 const chapters = [
   {
     period: ' Capítulo I · Invierno & Silencio',
-    summary: 'Agrupación cronológica automática por fecha EXIF verificada o fecha narrativa asignada.',
+    summary:
+      'Agrupación cronológica automática por fecha EXIF verificada o fecha narrativa asignada.',
     countLabel: 'Estructura de capítulo editorial',
   },
   {
     period: 'Capítulo II · Días de Carretera',
-    summary: 'Cruza fotografías, videos cortos y cartas desbloqueadas en una sola secuencia continua.',
+    summary:
+      'Cruza fotografías, videos cortos y cartas desbloqueadas en una sola secuencia continua.',
     countLabel: 'Índice paginado por cursor (Fase 4)',
   },
 ];
@@ -22,9 +24,15 @@ const chapters = [
 
 <template>
   <section aria-labelledby="timeline-heading" data-testid="timeline-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
-        <PhaseArchitectureBadge phase="Fase 4" label="Cronología Indexada por Cursor" tone="amber" />
+        <PhaseArchitectureBadge
+          phase="Fase 4"
+          label="Cronología Indexada por Cursor"
+          tone="amber"
+        />
         <h1
           id="timeline-heading"
           class="font-['Cormorant_Garamond'] text-3xl font-semibold text-[#F5F0E8] sm:text-4xl"
@@ -66,11 +74,15 @@ const chapters = [
           aria-hidden="true"
         />
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[11px] text-[#D4A373]">
+          <span
+            class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[11px] text-[#D4A373]"
+          >
             <Clock :size="13" aria-hidden="true" />
             <span>AÑO {{ selectedYear }}</span>
           </span>
-          <span class="font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">{{ chapter.countLabel }}</span>
+          <span class="font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">{{
+            chapter.countLabel
+          }}</span>
         </div>
         <h2 class="mt-2 font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]">
           {{ chapter.period }}

@@ -15,7 +15,11 @@ const motionOptions: readonly { id: MotionPreferenceMode; label: string }[] = [
 <template>
   <section aria-labelledby="settings-heading" data-testid="settings-view" class="space-y-6">
     <header class="space-y-2 border-b border-[#2E2924] pb-5">
-      <PhaseArchitectureBadge phase="Fase 2/3" label="Preferencias Locales &amp; Seguridad" tone="sage" />
+      <PhaseArchitectureBadge
+        phase="Fase 2/3"
+        label="Preferencias Locales &amp; Seguridad"
+        tone="sage"
+      />
       <h1
         id="settings-heading"
         class="font-['Cormorant_Garamond'] text-3xl font-semibold text-[#F5F0E8] sm:text-4xl"
@@ -71,7 +75,9 @@ const motionOptions: readonly { id: MotionPreferenceMode; label: string }[] = [
           </h2>
         </div>
 
-        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#2E2924] bg-[#211E1B] p-3.5">
+        <div
+          class="flex items-center justify-between gap-3 rounded-xl border border-[#2E2924] bg-[#211E1B] p-3.5"
+        >
           <div class="flex items-center gap-2.5">
             <EyeOff :size="15" class="text-[#D4A373]" aria-hidden="true" />
             <span class="text-xs text-[#F5F0E8]">Ocultar coordenadas GPS exactas en interfaz</span>

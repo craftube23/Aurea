@@ -13,7 +13,10 @@ describe('ÁUREA Router & Responsive Shells', () => {
 
   it('registers all core workspace and auth routes', () => {
     const router = createAureaRouter(createMemoryHistory());
-    const routeNames = router.getRoutes().map((r) => r.name).filter(Boolean);
+    const routeNames = router
+      .getRoutes()
+      .map((r) => r.name)
+      .filter(Boolean);
 
     expect(aureaRoutes.length).toBeGreaterThanOrEqual(3);
     expect(routeNames).toEqual(

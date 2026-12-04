@@ -63,7 +63,11 @@ const quickModules = [
               <Sparkles :size="13" aria-hidden="true" />
               <span>Inicio · Recuerdos Compartidos</span>
             </span>
-            <PhaseArchitectureBadge phase="Fase 2" label="Shell &amp; Arquitectura Base" tone="sage" />
+            <PhaseArchitectureBadge
+              phase="Fase 2"
+              label="Shell &amp; Arquitectura Base"
+              tone="sage"
+            />
           </div>
 
           <h1
@@ -75,8 +79,8 @@ const quickModules = [
 
           <p class="text-sm leading-relaxed text-[#A69D91]">
             Estructura base de ÁUREA en modo presupuesto objetivo
-            <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">$0 USD</span>. Los metadatos
-            reales desde Supabase y los flujos binarios hacia Google Drive Standard Tier se enlazan
+            <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">$0 USD</span>. Los metadatos reales
+            desde Supabase y los flujos binarios hacia Google Drive Standard Tier se enlazan
             progresivamente a partir de Fase 3.
           </p>
         </div>
@@ -138,15 +142,21 @@ const quickModules = [
           <span>ESTADO ARQUITECTÓNICO · $0 MODE</span>
         </div>
         <ul class="mt-4 space-y-3 text-xs text-[#A69D91]">
-          <li class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5">
+          <li
+            class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5"
+          >
             <span>Reserva personal protegida por Drive</span>
             <span class="font-['JetBrains_Mono'] text-[#F5F0E8]">2.0 GB mín.</span>
           </li>
-          <li class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5">
+          <li
+            class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5"
+          >
             <span>Caché PWA para fotos/videos privados</span>
             <span class="font-['JetBrains_Mono'] text-[#7A9E7E]">no-store</span>
           </li>
-          <li class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5">
+          <li
+            class="flex items-center justify-between rounded-xl border border-[#2E2924] bg-[#211E1B] px-3.5 py-2.5"
+          >
             <span>Cloudflare R2 (requiere tarjeta)</span>
             <span class="font-['JetBrains_Mono'] text-[#C97B63]">Deshabilitado</span>
           </li>

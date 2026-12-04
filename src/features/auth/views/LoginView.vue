@@ -88,7 +88,9 @@ const accessPhrase = ref<string>('');
       </div>
     </form>
 
-    <div class="flex items-center justify-between rounded-[14px] border border-[#D4A373]/30 bg-[#171513] px-4 py-3.5">
+    <div
+      class="flex items-center justify-between rounded-[14px] border border-[#D4A373]/30 bg-[#171513] px-4 py-3.5"
+    >
       <div>
         <p class="text-xs font-medium text-[#F5F0E8]">Revisión estructural Fase 2</p>
         <p class="text-[11px] text-[#A69D91]">Inspeccionar shells responsivos y vistas aprobadas</p>

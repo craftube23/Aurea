@@ -52,7 +52,9 @@ function cancelSealedLetter(id: string): void {
 
 <template>
   <section aria-labelledby="letters-heading" data-testid="letters-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
         <PhaseArchitectureBadge
           phase="Fase 6"
@@ -164,7 +166,9 @@ function cancelSealedLetter(id: string): void {
           </p>
         </div>
 
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2924] pt-4">
+        <div
+          class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#2E2924] pt-4"
+        >
           <span class="font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">
             {{ letter.attachmentsNote }}
           </span>

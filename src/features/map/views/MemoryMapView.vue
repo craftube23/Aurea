@@ -25,7 +25,9 @@ const pinnedChapters = [
 
 <template>
   <section aria-labelledby="map-heading" data-testid="memory-map-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2">
           <PhaseArchitectureBadge
@@ -85,7 +87,9 @@ const pinnedChapters = [
         >
           <MapPin :size="22" aria-hidden="true" />
         </span>
-        <h2 class="relative z-10 mt-4 font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]">
+        <h2
+          class="relative z-10 mt-4 font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]"
+        >
           Lienzo Cartográfico Oscuro · MapLibre GL
         </h2>
         <p class="relative z-10 mt-2 max-w-md text-xs leading-relaxed text-[#A69D91]">
@@ -95,7 +99,9 @@ const pinnedChapters = [
       </div>
 
       <!-- Lugares Recordados -->
-      <aside class="space-y-3 rounded-[20px] border border-[#2E2924] bg-[#171513] p-5 lg:col-span-4">
+      <aside
+        class="space-y-3 rounded-[20px] border border-[#2E2924] bg-[#171513] p-5 lg:col-span-4"
+      >
         <h2 class="font-['Cormorant_Garamond'] text-xl font-semibold text-[#F5F0E8]">
           Lugares con historia
         </h2>

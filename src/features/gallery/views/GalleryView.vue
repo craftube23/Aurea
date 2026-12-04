@@ -85,13 +85,11 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
 
 <template>
   <section aria-labelledby="gallery-heading" data-testid="gallery-view" class="space-y-6">
-    <header class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end">
+    <header
+      class="flex flex-col justify-between gap-4 border-b border-[#2E2924] pb-5 sm:flex-row sm:items-end"
+    >
       <div class="space-y-2">
-        <PhaseArchitectureBadge
-          phase="Fase 4"
-          label="Streaming &amp; Tickets HMAC"
-          tone="amber"
-        />
+        <PhaseArchitectureBadge phase="Fase 4" label="Streaming &amp; Tickets HMAC" tone="amber" />
         <h1
           id="gallery-heading"
           class="font-['Cormorant_Garamond'] text-3xl font-semibold text-[#F5F0E8] sm:text-4xl"
@@ -100,7 +98,8 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
         </h1>
         <p class="text-sm text-[#A69D91]">
           Retícula editorial con filtros reactivos de interfaz. Los binarios reales se servirán vía
-          Worker privado con encabezados <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">no-store</code>.
+          Worker privado con encabezados
+          <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">no-store</code>.
         </p>
       </div>
 
@@ -158,9 +157,7 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
     <div
       class="grid gap-4"
       :class="
-        density === 'editorial'
-          ? 'sm:grid-cols-2 lg:grid-cols-2'
-          : 'sm:grid-cols-2 lg:grid-cols-4'
+        density === 'editorial' ? 'sm:grid-cols-2 lg:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-4'
       "
       data-testid="gallery-grid"
     >
@@ -174,14 +171,26 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
             class="flex aspect-16/10 flex-col justify-between rounded-[14px] border border-[#2E2924] bg-[#211E1B] p-4"
           >
             <div class="flex items-center justify-between text-xs text-[#A69D91]">
-              <span class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[11px] text-[#D4A373]">
+              <span
+                class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-[11px] text-[#D4A373]"
+              >
                 <Camera v-if="slot.kind === 'photo'" :size="13" aria-hidden="true" />
                 <Film v-else :size="13" aria-hidden="true" />
                 <span>{{ slot.kind === 'photo' ? 'FOTOGRAFÍA' : 'CLIP DE VIDEO' }}</span>
               </span>
               <div class="flex items-center gap-2">
-                <MapPin v-if="slot.hasLocation" :size="13" class="text-[#7A9E7E]" aria-label="Con ubicación opcional" />
-                <Heart v-if="slot.favorite" :size="13" class="text-[#C97B63]" aria-label="Favorito" />
+                <MapPin
+                  v-if="slot.hasLocation"
+                  :size="13"
+                  class="text-[#7A9E7E]"
+                  aria-label="Con ubicación opcional"
+                />
+                <Heart
+                  v-if="slot.favorite"
+                  :size="13"
+                  class="text-[#C97B63]"
+                  aria-label="Favorito"
+                />
               </div>
             </div>
 
@@ -190,7 +199,9 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
             </p>
           </div>
 
-          <p class="mt-4 font-['JetBrains_Mono'] text-[10px] tracking-wider text-[#A69D91] uppercase">
+          <p
+            class="mt-4 font-['JetBrains_Mono'] text-[10px] tracking-wider text-[#A69D91] uppercase"
+          >
             {{ slot.season }}
           </p>
           <h2 class="mt-1 font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]">
@@ -198,7 +209,9 @@ const filteredSlots = computed<readonly StructuralMediaSlot[]>(() => {
           </h2>
         </div>
 
-        <p class="mt-3 border-t border-[#2E2924] pt-2.5 font-['JetBrains_Mono'] text-[11px] text-[#7A9E7E]">
+        <p
+          class="mt-3 border-t border-[#2E2924] pt-2.5 font-['JetBrains_Mono'] text-[11px] text-[#7A9E7E]"
+        >
           {{ slot.codecNote }}
         </p>
       </article>

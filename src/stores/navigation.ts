@@ -152,8 +152,7 @@ export const useNavigationStore = defineStore('navigation', () => {
 
   const currentSection = computed<NavigationSection | undefined>(() =>
     SIDEBAR_SECTIONS.find(
-      (section) =>
-        activePath.value === section.to || activePath.value.startsWith(`${section.to}/`),
+      (section) => activePath.value === section.to || activePath.value.startsWith(`${section.to}/`),
     ),
   );
 

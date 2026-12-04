@@ -16,9 +16,7 @@ const isCompactRail = computed<boolean>(
   () => isTablet.value && !navigationStore.isTabletRailExpanded,
 );
 
-const sidebarWidthClass = computed<string>(() =>
-  isCompactRail.value ? 'w-[72px]' : 'w-[240px]',
-);
+const sidebarWidthClass = computed<string>(() => (isCompactRail.value ? 'w-[72px]' : 'w-[240px]'));
 
 const transitionClass = computed<string>(() =>
   preferencesStore.prefersReducedMotion ? '' : 'transition-all duration-200 ease-out',

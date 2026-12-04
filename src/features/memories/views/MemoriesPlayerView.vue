@@ -5,8 +5,14 @@ import PhaseArchitectureBadge from '@/layouts/PhaseArchitectureBadge.vue';
 </script>
 
 <template>
-  <section aria-labelledby="memories-player-heading" data-testid="memories-player-view" class="space-y-6">
-    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#2E2924] pb-4">
+  <section
+    aria-labelledby="memories-player-heading"
+    data-testid="memories-player-view"
+    class="space-y-6"
+  >
+    <header
+      class="flex flex-wrap items-center justify-between gap-4 border-b border-[#2E2924] pb-4"
+    >
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <RouterLink
@@ -35,7 +41,9 @@ import PhaseArchitectureBadge from '@/layouts/PhaseArchitectureBadge.vue';
     <div
       class="overflow-hidden rounded-[20px] border border-[#2E2924] bg-[#171513] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
     >
-      <div class="flex aspect-video flex-col items-center justify-center bg-[#0E0D0C] p-6 text-center">
+      <div
+        class="flex aspect-video flex-col items-center justify-center bg-[#0E0D0C] p-6 text-center"
+      >
         <span
           class="flex h-16 w-16 items-center justify-center rounded-full border border-[#D4A373]/50 bg-[#211E1B] text-[#D4A373]"
         >
@@ -53,7 +61,9 @@ import PhaseArchitectureBadge from '@/layouts/PhaseArchitectureBadge.vue';
       </div>
 
       <!-- Barra de Controles Estructural -->
-      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#2E2924] bg-[#171513] px-5 py-3.5">
+      <div
+        class="flex flex-wrap items-center justify-between gap-4 border-t border-[#2E2924] bg-[#171513] px-5 py-3.5"
+      >
         <div class="flex items-center gap-3 text-xs text-[#A69D91]">
           <Film :size="15" class="text-[#D4A373]" aria-hidden="true" />
           <span class="font-['JetBrains_Mono']">00:00 / --:--</span>
@@ -61,7 +71,9 @@ import PhaseArchitectureBadge from '@/layouts/PhaseArchitectureBadge.vue';
 
         <div class="flex items-center gap-3 text-xs text-[#7A9E7E]">
           <ShieldCheck :size="14" aria-hidden="true" />
-          <span class="font-['JetBrains_Mono'] text-[11px]">SW BYPASS · CACHE-CONTROL: NO-STORE</span>
+          <span class="font-['JetBrains_Mono'] text-[11px]"
+            >SW BYPASS · CACHE-CONTROL: NO-STORE</span
+          >
         </div>
 
         <div class="flex items-center gap-2 text-[#A69D91]">

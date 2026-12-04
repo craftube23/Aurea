@@ -88,7 +88,9 @@ const storageNodes = [
       data-testid="quota-formula-card"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-xs text-[#D4A373]">
+        <span
+          class="inline-flex items-center gap-1.5 font-['JetBrains_Mono'] text-xs text-[#D4A373]"
+        >
           <ShieldCheck :size="15" aria-hidden="true" />
           <span>FÓRMULA QUOTASNAPSHOT · SIN DOBLE CONTEO</span>
         </span>
@@ -100,7 +102,9 @@ const storageNodes = [
       <p class="mt-3 text-xs leading-relaxed text-[#A69D91]">
         Como el campo <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">usage</code> de Google
         Drive API ya incluye los bytes subidos por ÁUREA, el cálculo descuenta primero
-        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">externalUsage = max(0, driveUsage - aureaCommittedBytes)</code>
+        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]"
+          >externalUsage = max(0, driveUsage - aureaCommittedBytes)</code
+        >
         para no restar dos veces los recuerdos propios, y deduce además las reservas activas
         <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">upload_sessions</code> más los
         <strong class="text-[#F5F0E8]">2 GB de margen personal intocable</strong>.
@@ -111,7 +115,9 @@ const storageNodes = [
       >
         <AlertCircle :size="15" class="mt-0.5 shrink-0 text-[#D4A373]" aria-hidden="true" />
         <p>
-          <strong class="text-[#F5F0E8]">Nota regulatoria Google Drive API (1 de abril de 2027):</strong>
+          <strong class="text-[#F5F0E8]"
+            >Nota regulatoria Google Drive API (1 de abril de 2027):</strong
+          >
           permanecer estrictamente en <em>Standard Tier</em> sin vincular Cloud Billing (jamás
           activar <em>Scaled Tier</em> de pago). En migraciones entre cuentas, nunca borrar origen
           sin verificar hash SHA-256 íntegro en destino.
@@ -154,7 +160,9 @@ const storageNodes = [
           <p class="mt-2 text-xs leading-relaxed text-[#A69D91]">{{ node.detail }}</p>
         </div>
 
-        <p class="mt-4 border-t border-[#2E2924] pt-3 font-['JetBrains_Mono'] text-[11px] text-[#A69D91]">
+        <p
+          class="mt-4 border-t border-[#2E2924] pt-3 font-['JetBrains_Mono'] text-[11px] text-[#A69D91]"
+        >
           {{ node.reserve }}
         </p>
       </article>

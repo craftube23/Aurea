@@ -19,7 +19,8 @@ const templates = ['Díptico Editorial', 'Tríptico 35mm', 'Pliego Polaroid', 'C
       </h2>
       <p class="mt-1.5 max-w-md text-xs leading-relaxed text-[#A69D91]">
         Retículas tipográficas con pies de foto en Cormorant Garamond y exportación de alta
-        resolución mediante <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">konva + vue-konva</code>
+        resolución mediante
+        <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">konva + vue-konva</code>
         en Fase 5.
       </p>
       <p class="mt-3 font-['JetBrains_Mono'] text-[11px] text-[#7A9E7E]">
