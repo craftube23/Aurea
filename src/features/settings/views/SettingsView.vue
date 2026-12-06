@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { EyeOff, Settings, ShieldCheck } from '@lucide/vue';
+import { RouterLink } from 'vue-router';
+import { ArrowRight, EyeOff, Settings, ShieldCheck, UserRound } from '@lucide/vue';
 import PhaseArchitectureBadge from '@/layouts/PhaseArchitectureBadge.vue';
+import { useAuthStore } from '@/stores/auth';
 import { usePreferencesStore, type MotionPreferenceMode } from '@/stores/preferences';
 
+const authStore = useAuthStore();
 const preferencesStore = usePreferencesStore();
 
 const motionOptions: readonly { id: MotionPreferenceMode; label: string }[] = [
@@ -31,6 +34,46 @@ const motionOptions: readonly { id: MotionPreferenceMode; label: string }[] = [
         archivo.
       </p>
     </header>
+
+    <!-- Acceso directo a Perfil, Espacio Compartido de Pareja y Seguridad 2FA TOTP -->
+    <article
+      class="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[#D4A373]/40 bg-[#171513] p-6"
+    >
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-[#D4A373]">
+          <UserRound :size="16" aria-hidden="true" />
+          <h2 class="font-['Cormorant_Garamond'] text-2xl font-semibold text-[#F5F0E8]">
+            Perfil, Espacio de Pareja &amp; Seguridad 2FA TOTP
+          </h2>
+        </div>
+        <p class="text-xs leading-relaxed text-[#A69D91]">
+          Administra tu nombre y avatar privado, consulta los slots
+          <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">user_1</code> /
+          <code class="font-['JetBrains_Mono'] text-[#F5F0E8]">user_2</code>, configura 2FA TOTP
+          (<code class="font-['JetBrains_Mono'] text-[#F5F0E8]">aal2</code>) o revoca sesiones
+          globalmente.
+        </p>
+        <p class="font-['JetBrains_Mono'] text-[11px] text-[#7A9E7E]">
+          Estado actual:
+          {{
+            authStore.isAuthenticated
+              ? `Sesión activa (${authStore.memberSlot ?? 'pareja'} · ${authStore.assuranceLevel ?? 'aal1'})`
+              : authStore.isConfigured
+                ? 'Sin sesión autenticada'
+                : 'Modo inspección local (.env pendiente)'
+          }}
+        </p>
+      </div>
+
+      <RouterLink
+        to="/perfil"
+        data-testid="settings-profile-link"
+        class="inline-flex items-center gap-2 rounded-[14px] bg-[#D4A373] px-4 py-2.5 text-xs font-semibold text-[#0E0D0C] hover:bg-[#dfb387]"
+      >
+        <span>Abrir Perfil &amp; 2FA</span>
+        <ArrowRight :size="14" aria-hidden="true" />
+      </RouterLink>
+    </article>
 
     <div class="grid gap-5 lg:grid-cols-2">
       <!-- Movimiento Reducido -->
