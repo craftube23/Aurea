@@ -1,69 +1,64 @@
 # Estrategia de Pruebas y Aseguramiento de Calidad
 
-ÁUREA prioriza pruebas deterministas que verifican invariantes matemáticas, contratos de seguridad y accesibilidad real, evitando simulaciones engañosas que aparenten integraciones de red aún no implementadas.
+ÁUREA prioriza pruebas deterministas que verifican invariantes matemáticas, aislamiento de seguridad en base de datos/backend y accesibilidad real, evitando simulaciones engañosas que aparenten servicios en vivo cuando el entorno local no está configurado.
 
 ---
 
-## 1. Pirámide de Verificación Actual (Fase 2)
+## 1. Pirámide de Verificación Actual (Fases 0–3)
 
 ### 1.1 Tipado Estático y Linting
 
-- **`npm run typecheck`** (`vue-tsc -b --noEmit`): garantiza consistencia estricta de tipos entre plantillas `.vue`, stores Pinia, rutas y contratos de dominio (`src/types/*`).
+- **`npm run typecheck`** (`vue-tsc -b --noEmit`): garantiza consistencia estricta de tipos entre plantillas `.vue`, stores Pinia, rutas, contratos de dominio (`src/types/*`) y guardia Cloudflare Workers (`workers/auth/*`).
 - **`npm run lint`** (`eslint .` con ESLint 10): valida reglas de TypeScript, convenciones de Vue 3 y bloquea vectores XSS como `v-html` (`'vue/no-v-html': 'error'`).
 
-### 1.2 Pruebas Unitarias (`Vitest 5` + `@vue/test-utils` + `jsdom`)
+### 1.2 Pruebas Unitarias y de Integración (`Vitest 5` + `@vue/test-utils` + `jsdom`)
 
 Ejecutables mediante `npm run test:unit` (`vitest run`) sobre `tests/unit/**/*.spec.ts`:
 
 1. **`tests/unit/quota-and-security.spec.ts`:**
-   - Verifica que `computeQuotaSnapshot` **no contabilice dos veces** `aureaCommittedBytes` cuando `providerReportedUsedBytes` ya los incluye, y cubra también el desfase eventual cuando `providerReportedUsedBytes < aureaCommittedBytes`.
-   - Verifica el respeto estricto a la **reserva personal mínima de 2 GiB** en cuentas de Google Drive y el descuento exacto de `pendingReservationsBytes` concurrentes.
-   - Comprueba que `ZeroBudgetPolicy` rechace cualquier operación hacia `cloudflare_r2` o hacia `backblaze_b2` no verificado en modo `$0`.
-   - Valida que `redactor.ts` enmascare `access_token`, `refresh_token`, tickets HMAC, URIs de subida reanudable y correos electrónicos en cadenas y objetos anidados.
-   - Verifica la selección honesta de formatos soportados en `MediaRecorder` (`MP4` vs `WebM`) y perfiles de chunking.
+   - Verifica que `computeQuotaSnapshot` **no contabilice dos veces** `aureaCommittedBytes` cuando `providerReportedUsedBytes` ya los incluye, respeta la reserva personal mínima de `2 GiB` en Google Drive y descuenta `pendingReservationsBytes`.
+   - Comprueba que `ZeroBudgetPolicy` rechace `cloudflare_r2` y `backblaze_b2` no verificado en modo `$0`, valida `redactor.ts` y comprueba la detección honesta de `MediaRecorder`.
 2. **`tests/unit/ui-components.spec.ts`:**
-   - Verifica variantes, bloqueo efectivo de eventos en estados `loading` y `disabled` de `AureaButton`.
-   - Verifica atributos de accesibilidad (`aria-invalid`, `aria-describedby`, asociación `label`/`id`) en `AureaInput`.
-   - Verifica los cuatro estados de `AureaStateCard`, incluido explícitamente `state="paused"` para recuperación legítima de instancias Supabase pausadas.
+   - Verifica variantes, bloqueo en `loading`/`disabled` (`AureaButton`), atributos ARIA (`AureaInput`) y modos de `AureaStateCard` (incluido `state="paused"`).
 3. **`tests/unit/router-and-shells.spec.ts`:**
-   - Verifica la resolución de todas las rutas de la aplicación, redirección `/` → `/inicio`, conmutación limpia entre `AppShellDesktop` y `AppShellMobile` según viewport y renderizado estructural sin errores.
+   - Verifica la resolución de rutas, redirección `/` → `/inicio` y conmutación responsiva entre `AppShellDesktop` y `AppShellMobile`.
+4. **`tests/unit/sql-schema-and-rls.spec.ts` (Fase 3 — Esquema SQL y Aislamiento RLS):**
+   - Inspecciona las migraciones reales en `supabase/` comprobando la definición de las **22 tablas** en `public` con `ENABLE ROW LEVEL SECURITY` y `FORCE ROW LEVEL SECURITY`.
+   - Verifica `REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated`, el bloqueo de registro público sobre `private.authorized_emails` y el invariante de 2 miembros (`user_1` / `user_2`) en `couple_members`.
+   - Valida el bloqueo antes de `unlock_at` tanto en `letters` selladas como en objetos `letter_attachment`, la ecuación sin doble conteo con `FOR UPDATE` en `reserve_upload_capacity`, la ausencia de URLs públicas permanentes en `media_items` y el apagado por defecto de `cloudflare_r2` y `backblaze_b2` en `0004_seed_providers.sql`.
+5. **`tests/unit/auth-frontend.spec.ts` (Fase 3 — Auth, 2FA TOTP y Guardias Frontend):**
+   - Valida con cliente Supabase inyectado el inicio de sesión de `user_1` y `user_2` cargando perfil y espacio compartido.
+   - Comprueba que un **3er usuario autenticado** ajeno a `couple_members` es rechazado con `'unauthorized_member'` y su sesión se revoca de inmediato.
+   - Verifica que el login opcional con Google solicita exclusivamente `openid email profile` y **jamás** `drive.file`.
+   - Valida la transición MFA TOTP (`aal1` → `mfa_required` → redirección a `/verificacion-2fa` → verificación a `aal2`), el bloqueo de rutas privadas sin sesión, la recuperación/cambio de contraseña, la validación MIME/tamaño (`<= 2 MiB`) de avatares privados y la detección de `database_paused` / `unconfigured`.
+6. **`tests/unit/worker-auth-guard.spec.ts` (Fase 3 — Guardia Backend Cloudflare Workers):**
+   - Comprueba la aceptación de `user_1` y `user_2` en `workers/auth/` con `Cache-Control: private, no-store` y cabecera `Server-Timing` medida realmente con `performance.now()`.
+   - Verifica el rechazo **`403 not_authorized_couple_member`** ante un 3er usuario autenticado, `401` sin/mal Bearer token y **`403 mfa_aal2_required`** cuando existe factor TOTP verificado pero el token sigue en `aal1`.
+   - Valida el bloqueo CORS (`403`) ante orígenes no permitidos, el rate limiting (`429` + `Retry-After`), la detección de Supabase `project_paused` (`503`) y que ningún token ni correo íntegro aparezca en los logs redactados.
 
 ### 1.3 Pruebas End-to-End (`Playwright`)
 
-Configuradas en `playwright.config.ts` y ejecutables mediante `npm run test:e2e` contra el servidor de previsualización compilado (`http://127.0.0.1:4173`):
+Configuradas en `playwright.config.ts` y ejecutables mediante `npm run test:e2e` contra el servidor compilado (`http://127.0.0.1:4173`):
 
-- **Proyecto `desktop-chromium`:** Viewport `1440 × 900` validando sidebar editorial completo, navegación principal y vistas de escritorio.
-- **Proyecto `mobile-chromium`:** Perfil `Pixel 7` (`390 × 844`) validando barra inferior táctil de 5 accesos, adaptabilidad móvil y ausencia de desbordamientos horizontales.
+- **`desktop-chromium` (`1440 × 900`):** Valida sidebar editorial completo, navegación principal y vistas de escritorio.
+- **`mobile-chromium` (`390 × 844`, Pixel 7):** Valida barra inferior táctil de 5 accesos, adaptabilidad móvil y ausencia de desbordamientos horizontales.
 
 ---
 
-## 2. Matriz de Pruebas Obligatorias para Fases Siguientes (Fases 3–8)
+## 2. Matriz de Pruebas Obligatorias para Fases Siguientes (Fases 4–8)
 
-### Fase 3 — Seguridad RLS y OAuth PKCE
+### Fase 4 — OAuth PKCE de Google Drive y PoC Obligatorio de Almacenamiento/Streaming
 
-- **Pruebas negativas de RLS en PostgreSQL:**
-  - Usuario no autenticado (`anon`): `0` filas leídas/escritas en todas las tablas.
-  - Tercer usuario autenticado ajeno a `couple_members`: rechazo total tanto de inserción en `couple_members` como de lectura/escritura en cualquier tabla.
-  - Inaccesibilidad de columnas `encrypted_refresh_token` y tabla `oauth_states` desde cliente autenticado.
-- **Pruebas de máquina de estados OAuth:**
-  - Rechazo de callback con `state` expirado o repetido (ataque de _replay_).
-  - Rechazo de callback cuando el `sub` devuelto por Google difiere del titular registrado del slot.
-  - Respuesta `400 invalid_grant` transicionando a `reauth_required` sin bucles de reintento, frente a `503 Service Unavailable` transicionando a `provider_degraded` preservando el token cifrado.
+- **Máquina de estados OAuth (`drive.file`):**
+  - Rechazo de callback con `state` expirado o repetido (_replay_) y rechazo cuando el `sub` de Google difiere del titular vinculado al slot.
+  - Transición `400 invalid_grant` → `reauth_required` sin bucles de reintento, frente a `503 Service Unavailable` → `provider_degraded` preservando el token cifrado.
+- **Subidas reanudables, concurrencia y CORS móvil:**
+  - Dos reservas paralelas que juntas superan `safeFreeBytes`: gracias a `SELECT ... FOR UPDATE`, solo una obtiene sesión en `upload_sessions` sin invadir la reserva personal de `2 GiB`.
+  - Corte simulado de red y reanudación desde el byte confirmado (`308 Resume Incomplete`) con renovación de ticket HMAC en vuelo, validado empíricamente en **iOS Safari** y **Android Chrome**.
+- **Streaming HTTP `Range`, propiedad y benchmarks en Workers:**
+  - Respuestas `206 Partial Content` (`Accept-Ranges`, `Content-Range`, `Cache-Control: private, no-store`) y `416 Range Not Satisfiable` fuera de rango.
+  - Rechazo al cerrar subida con un `external_object_id` inexistente, ajeno a la carpeta ÁUREA o de tamaño distinto, más registro real de `cpuTime` y memoria constante en `wrangler` para archivos `> 200 MiB`.
 
-### Fase 4 — Protocolo del PoC Obligatorio de Almacenamiento y Streaming
+### Fases 7–8 — Verificación E2E de Cartas Selladas y Migración Segura
 
-- **Subidas reanudables y concurrencia:**
-  - Dos solicitudes paralelas que juntas exceden `safeFreeBytes`: gracias a `SELECT ... FOR UPDATE`, exactamente una obtiene reserva en `upload_sessions` y la segunda recibe rechazo limpio de cuota insuficiente sin invadir la reserva de `2 GiB`.
-  - Corte simulado de red a mitad de un archivo multiparte y reanudación exitosa desde el byte exacto confirmado (`308 Resume Incomplete`), incluyendo renovación de ticket HMAC en vuelo.
-  - Validación empírica de CORS en dispositivos reales **iOS Safari** y **Android Chrome**.
-- **Streaming HTTP `Range` y propiedad:**
-  - Solicitud `Range: bytes=0-1048575` devuelve `206 Partial Content`, `Accept-Ranges: bytes`, `Content-Range` exacto y `Cache-Control: private, no-store`.
-  - Solicitud con byte inicial fuera de rango devuelve `416 Range Not Satisfiable`.
-  - Intento de cerrar subida con un `providerObjectId` inexistente, ajeno a la carpeta ÁUREA o de tamaño distinto es rechazado por el Worker.
-- **Benchmarks reales en Workers:** Registro documentado de `cpuTime` medido en `wrangler` y consumo constante de memoria durante streaming de archivos `> 200 MiB`.
-
-### Fases 7–8 — Cartas Selladas y Migración Segura
-
-- Intento de leer `body_markdown` o solicitar ticket de adjunto de una carta `sealed` antes de `unlock_at` (incluso adelantando el reloj del navegador del cliente): **denegado en servidor**.
-- Intento del autor de editar `body_markdown` o adjuntos de una carta `sealed`: **denegado por trigger PostgreSQL**; intento del autor de pasar a `cancelled` antes de `unlock_at`: **permitido**.
-- Simulacro de corrupción de bytes en destino durante migración entre proveedores: el verificador SHA-256 detecta discrepancia, aborta la conmutación y **mantiene intacto el archivo original**.
+- Pruebas integradas contra instancia PostgreSQL activa confirmando denegación de lectura/tickets sobre cartas `sealed` antes de `unlock_at`, cancelación por el autor y aborto seguro ante discrepancia SHA-256 durante migraciones entre proveedores.

@@ -1,16 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
-import { ChevronLeft, ChevronRight, Lock, Play, Plus } from '@lucide/vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import { ChevronLeft, ChevronRight, Lock, LogIn, LogOut, Play, Plus, UserRound } from '@lucide/vue';
 import { useViewport } from '@/composables/useViewport';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { usePreferencesStore } from '@/stores/preferences';
 import NavSectionIcon from './NavSectionIcon.vue';
 
 const route = useRoute();
+const router = useRouter();
 const { isTablet } = useViewport();
+const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
 const preferencesStore = usePreferencesStore();
+
+async function handleSignOut(): Promise<void> {
+  await authStore.signOut('global');
+  await router.push('/login');
+}
 
 const isCompactRail = computed<boolean>(
   () => isTablet.value && !navigationStore.isTabletRailExpanded,
@@ -133,8 +141,62 @@ function isSectionActive(targetPath: string): boolean {
         </RouterLink>
       </nav>
 
-      <!-- Acceso rápido al Visor Cinematográfico + Estado $0 -->
-      <div class="border-t border-[#2E2924] p-3">
+      <!-- Acceso a Perfil, Sesión y Visor Cinematográfico + Estado $0 -->
+      <div class="space-y-2 border-t border-[#2E2924] p-3">
+        <div class="flex items-center gap-1.5" :class="isCompactRail ? 'flex-col' : ''">
+          <RouterLink
+            to="/perfil"
+            :title="isCompactRail ? 'Perfil & Pareja' : undefined"
+            :aria-label="isCompactRail ? 'Perfil & Pareja' : undefined"
+            data-testid="desktop-profile-link"
+            class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 py-2 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373]"
+            :class="[
+              isCompactRail ? 'w-full justify-center px-0' : '',
+              isSectionActive('/perfil')
+                ? 'border-[#D4A373] bg-[#211E1B] text-[#F5F0E8]'
+                : 'border-[#2E2924] bg-[#211E1B]/75 text-[#A69D91] hover:border-[#D4A373]/40 hover:text-[#F5F0E8]',
+            ]"
+          >
+            <UserRound :size="14" class="shrink-0 text-[#D4A373]" aria-hidden="true" />
+            <div v-if="!isCompactRail" class="min-w-0 flex-1">
+              <p class="truncate font-medium text-[#F5F0E8]">
+                {{ authStore.profile?.displayName ?? 'Perfil & Pareja' }}
+              </p>
+              <p class="truncate font-['JetBrains_Mono'] text-[10px] text-[#A69D91]">
+                {{
+                  authStore.isAuthenticated
+                    ? `${(authStore.memberSlot ?? 'pareja').toUpperCase()} · ${(authStore.assuranceLevel ?? 'aal1').toUpperCase()}`
+                    : authStore.isConfigured
+                      ? 'SIN SESIÓN'
+                      : 'INSPECCIÓN LOCAL'
+                }}
+              </p>
+            </div>
+          </RouterLink>
+
+          <button
+            v-if="authStore.isAuthenticated"
+            type="button"
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            data-testid="desktop-signout-button"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2E2924] bg-[#211E1B]/75 text-[#A69D91] hover:border-[#D96B6B]/50 hover:text-[#D96B6B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373]"
+            @click="handleSignOut"
+          >
+            <LogOut :size="14" aria-hidden="true" />
+          </button>
+          <RouterLink
+            v-else
+            to="/login"
+            title="Iniciar sesión"
+            aria-label="Iniciar sesión"
+            data-testid="desktop-login-link"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2E2924] bg-[#211E1B]/75 text-[#D4A373] hover:border-[#D4A373]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4A373]"
+          >
+            <LogIn :size="14" aria-hidden="true" />
+          </RouterLink>
+        </div>
+
         <RouterLink
           to="/recuerdos"
           :title="isCompactRail ? 'Modo Cine · Reproductor' : undefined"
