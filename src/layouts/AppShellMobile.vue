@@ -1,11 +1,32 @@
 <script setup lang="ts">
-import { RouterLink, useRoute } from 'vue-router';
-import { Heart, Images, Lock, Play, Plus, Sparkles, WandSparkles, X } from '@lucide/vue';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
+import {
+  Heart,
+  Images,
+  Lock,
+  LogIn,
+  LogOut,
+  Play,
+  Plus,
+  Sparkles,
+  UserRound,
+  WandSparkles,
+  X,
+} from '@lucide/vue';
+import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import NavSectionIcon from './NavSectionIcon.vue';
 
 const route = useRoute();
+const router = useRouter();
+const authStore = useAuthStore();
 const navigationStore = useNavigationStore();
+
+async function handleMobileSignOut(): Promise<void> {
+  navigationStore.closeMobileNosotros();
+  await authStore.signOut('global');
+  await router.push('/login');
+}
 
 function isActive(targetPath: string): boolean {
   return route.path === targetPath || route.path.startsWith(`${targetPath}/`);
@@ -36,6 +57,23 @@ function isActive(targetPath: string): boolean {
       </RouterLink>
 
       <div class="flex items-center gap-2">
+        <RouterLink
+          to="/perfil"
+          data-testid="mobile-profile-link"
+          class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-['JetBrains_Mono'] text-[11px]"
+          :class="
+            isActive('/perfil')
+              ? 'border-[#D4A373] bg-[#211E1B] text-[#F5F0E8]'
+              : 'border-[#2E2924] bg-[#211E1B] text-[#A69D91] hover:border-[#D4A373]/40 hover:text-[#F5F0E8]'
+          "
+          aria-label="Abrir Perfil y Espacio de Pareja"
+        >
+          <UserRound :size="12" class="text-[#D4A373]" aria-hidden="true" />
+          <span>{{
+            authStore.isAuthenticated ? (authStore.memberSlot ?? 'Perfil') : 'Perfil'
+          }}</span>
+        </RouterLink>
+
         <RouterLink
           to="/recuerdos"
           class="inline-flex items-center gap-1.5 rounded-full border border-[#2E2924] bg-[#211E1B] px-3 py-1.5 font-['JetBrains_Mono'] text-[11px] text-[#D4A373] hover:border-[#D4A373]/40"
@@ -102,6 +140,44 @@ function isActive(targetPath: string): boolean {
               <NavSectionIcon :name="item.icon" :size="16" />
             </span>
             <span class="truncate">{{ item.label }}</span>
+          </RouterLink>
+
+          <RouterLink
+            to="/perfil"
+            data-testid="mobile-nosotros-link-profile"
+            class="flex items-center gap-2.5 rounded-[14px] border px-3 py-3 text-xs font-medium"
+            :class="
+              isActive('/perfil')
+                ? 'border-[#D4A373] bg-[#211E1B] text-[#F5F0E8]'
+                : 'border-[#2E2924] bg-[#211E1B]/70 text-[#A69D91] hover:text-[#F5F0E8]'
+            "
+            @click="navigationStore.closeMobileNosotros()"
+          >
+            <span class="text-[#D4A373]">
+              <UserRound :size="16" aria-hidden="true" />
+            </span>
+            <span class="truncate">Perfil &amp; 2FA</span>
+          </RouterLink>
+
+          <button
+            v-if="authStore.isAuthenticated"
+            type="button"
+            data-testid="mobile-signout-button"
+            class="flex items-center gap-2.5 rounded-[14px] border border-[#D96B6B]/40 bg-[#D96B6B]/10 px-3 py-3 text-xs font-medium text-[#D96B6B]"
+            @click="handleMobileSignOut"
+          >
+            <LogOut :size="16" aria-hidden="true" />
+            <span class="truncate">Cerrar sesión</span>
+          </button>
+          <RouterLink
+            v-else
+            to="/login"
+            data-testid="mobile-login-link"
+            class="flex items-center gap-2.5 rounded-[14px] border border-[#2E2924] bg-[#211E1B]/70 px-3 py-3 text-xs font-medium text-[#D4A373]"
+            @click="navigationStore.closeMobileNosotros()"
+          >
+            <LogIn :size="16" aria-hidden="true" />
+            <span class="truncate">Iniciar sesión</span>
           </RouterLink>
         </div>
       </div>
