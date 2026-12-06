@@ -2,96 +2,72 @@
 
 ## 1. Modelo de Amenazas y Fronteras de Confianza
 
-ÁUREA protege recuerdos personales íntimos de dos adultos asumiendo las siguientes fronteras:
+ÁUREA protege recuerdos personales íntimos de dos adultos asumiendo tres fronteras estrictas:
 
-- **Navegador / PWA (No confiable para secretos globales):** Solo almacena el JWT de sesión de usuario de Supabase y recibe tickets HMAC efímeros de alcance mínimo. Nunca posee `GOOGLE_CLIENT_SECRET`, `refresh_token`, `access_token` de Drive ni `SUPABASE_SERVICE_ROLE_KEY`.
-- **Cloudflare Workers (Frontera de mediación autenticada):** Verifica el JWT de Supabase y la pertenencia a `couple_members`, firma y valida tickets HMAC de corta duración, valida en servidor la propiedad de archivos subidos y cifra tokens OAuth con AES-256-GCM.
-- **Supabase PostgreSQL (Autoridad de control de acceso):** Aplica RLS obligatoria en todas las tablas, bloquea mutaciones de cartas selladas y serializa reservas de almacenamiento con `FOR UPDATE`.
-
----
-
-## 2. Tickets HMAC de Vida Corta
-
-Ningún archivo privado de Google Drive o proveedor secundario se expone jamás mediante enlaces públicos ("cualquiera con el enlace") ni mediante URLs permanentes.
-
-- **Firma criptográfica:** Emitidos por el Worker con `HMAC-SHA256` empleando `TICKET_HMAC_SECRET` (256 bits).
-- **Carga útil vinculada (_bound claims_):**
-  - `sub`: `user_id` autenticado solicitante.
-  - `op`: `'upload' | 'read' | 'stream'`.
-  - `res`: identificador interno (`uploadSessionId` o `mediaId`, sin exponer credenciales del proveedor).
-  - `iat` y `exp`: ventana de validez estricta (típ. `60–300 segundos` para lectura/inicio de stream; renovable de forma autenticada durante subidas largas o reproducción continua).
-  - `jti`: identificador único para trazabilidad y revocación puntual si aplica.
-- **Comparación en tiempo constante:** La verificación de la firma HMAC se ejecuta mediante `crypto.subtle.verify('HMAC', ...)` evitando ataques de temporización (_timing attacks_).
+- **Navegador / PWA (No confiable para secretos globales):** Solo maneja el JWT de sesión de Supabase (PKCE) y recibe URLs firmadas o tickets HMAC efímeros. Jamás recibe `GOOGLE_CLIENT_SECRET`, `refresh_token`, `access_token` de Drive ni `SUPABASE_SERVICE_ROLE_KEY`. Si `.env.local` no configura Supabase, el frontend permanece honestamente en estado `unconfigured` sin simular sesiones falsas.
+- **Cloudflare Workers (`workers/auth/`, frontera de mediación autenticada):** Verifica en servidor el Bearer JWT contra Supabase Auth, exige nivel MFA `aal2` cuando aplica, valida pertenencia a `couple_members` (`user_1` / `user_2`), aplica CORS restrictivo y rate limiting, y en Fase 4 firmará tickets HMAC y custodiará tokens OAuth cifrados con AES-256-GCM.
+- **Supabase PostgreSQL (`supabase/`, autoridad de datos):** Bloquea el registro público vía trigger sobre `private.authorized_emails`, revoca el esquema `private` a clientes, fuerza RLS en las 22 tablas, protege cartas y adjuntos sellados hasta `unlock_at` y serializa reservas de cuota con `FOR UPDATE`.
 
 ---
 
-## 3. Validación en Servidor de Propiedad de Archivos al Completar Subida
+## 2. Autenticación, Separación de Scopes Google y 2FA TOTP (Fase 3)
 
-Confiar ciegamente en que el cliente reporte "subida completada con `providerObjectId = X`" permitiría que un cliente manipulado inyecte un ID arbitrario, altere tamaños de cuota o asocie un objeto no verificado.
+### 2.1 Separación estricta entre Login de App y Conexión de Google Drive
 
-Al invocarse el cierre de una `upload_session`:
+ÁUREA desacopla por completo la identidad de acceso a la aplicación de los permisos de almacenamiento en la nube:
 
-1. El Worker comprueba que la `upload_session` existe, pertenece a `auth.uid()`, está en estado `'reserved'` o `'uploading'` y no ha sido reutilizada.
-2. El Worker consulta directamente la API del proveedor (ej. `files.get` de Google Drive con el token del `storage_account` correspondiente) verificando en servidor:
-   - Que el objeto existe y **no está en papelera** (`trashed = false`).
-   - Que el objeto fue creado bajo la aplicación (`drive.file`) y reside exactamente dentro del **directorio raíz administrado de ÁUREA** de esa cuenta (`parents` coincide con `aurea_root_folder_id`).
-   - Que `ownedByMe === true` para el titular de la cuenta Drive vinculada.
-   - Que el tamaño real en bytes reportado por el proveedor coincide con `reserved_bytes` (y, cuando el proveedor expone checksum verificable, es consistente con la integridad declarada) y el `mimeType` es coherente con la familia autorizada.
-3. Solo si todas las comprobaciones en servidor pasan, se confirma `status = 'committed'` y se crea el registro en `media_items`. De lo contrario, se aborta la sesión y se rechaza la petición.
+- **Login opcional en ÁUREA (`signInWithGoogleAppLogin` en `src/services/auth/authService.ts`):** Solicita exclusivamente los alcances de identidad `openid email profile` mediante Supabase Auth (`flowType: 'pkce'`). **Jamás solicita `drive.file`** durante el inicio de sesión, y sigue sujeto al candado en servidor de `private.authorized_emails` y `couple_members`.
+- **Conexión futura de almacenamiento Google Drive (Fase 4):** Se ejecutará como un flujo OAuth PKCE independiente y voluntario desde `/almacenamiento` pidiendo únicamente el alcance no sensible `https://www.googleapis.com/auth/drive.file`, con tokens cifrados en `private.oauth_token_vault`.
 
----
+### 2.2 Segundo Factor TOTP (`aal1` → `aal2`) y Gestión de Sesión
 
-## 4. Seguridad e Inmutabilidad de Cartas Selladas (`Letters`)
-
-Las cartas cápsula del tiempo siguen reglas impuestas **en servidor** (PostgreSQL + Worker), nunca dependientes de ocultar botones en el frontend:
-
-1. **Estado `draft` (Borrador):**
-   - Editable libremente (título, cuerpo y adjuntos) **solo por su autor**.
-   - Completamente invisible en consultas y adjuntos para el otro miembro de la pareja.
-2. **Transición a `sealed` (Sellada):**
-   - Requiere una fecha futura válida `unlock_at > now()`.
-   - A partir del instante en que pasa a `sealed`, **tanto el texto (`title`, `body_markdown`) como los archivos adjuntos (`letter_attachments` y sus objetos asociados) quedan bloqueados contra edición o sustitución en servidor** hasta que se cumpla `now() >= unlock_at`.
-   - Antes de `unlock_at`, el destinatario puede conocer la existencia del sobre sellado y su cuenta regresiva, pero **ni la API ni la base de datos entregan el texto ni emiten tickets HMAC para los adjuntos** de esa carta.
-3. **Opción de cancelación (`cancelled`):**
-   - Mientras la carta permanece en `sealed` y aún no ha llegado `unlock_at`, el autor conserva el derecho explícito de **cancelar** el envío (`status = 'cancelled'`).
-   - Cancelar invalida la entrega programada sin permitir editar subrepticiamente una carta ya sellada manteniendo su sello original; si el autor desea redactar otra versión, debe crear o trabajar en un nuevo borrador con nuevo sello auditable.
-4. **Estado `unlocked` (Desbloqueada):**
-   - Una vez que el reloj del servidor alcanza `now() >= unlock_at`, el contenido y sus adjuntos quedan accesibles para ambos miembros de la pareja y se preservan como recuerdo histórico.
+- **Enrolamiento seguro sin XSS:** En `/perfil` (`ProfileAndCoupleView.vue`), el alta de factores TOTP (`supabase.auth.mfa.enroll`) renderiza el código QR mediante `<img :src="qrDataUrl" alt="Código QR TOTP" />` junto al secreto manual copiable, manteniendo prohibido `v-html`.
+- **Elevación obligatoria a `aal2`:** Si un miembro posee un factor TOTP `verified` pero su JWT activo está en `aal1`, el store de autenticación marca `status = 'mfa_required'`, el guardia de rutas (`src/router/guards.ts`) bloquea las vistas privadas redirigiendo a `/verificacion-2fa`, y el Worker backend rechaza cualquier llamada a `/api/*` con `403 Forbidden` (`error_code: 'mfa_aal2_required'`).
+- **Aislamiento de 2 miembros y cierre global:** Si un tercer usuario lograra autenticarse sin pertenecer a `couple_members` (`user_1` / `user_2`), el frontend revoca inmediatamente la sesión (`unauthorized_member`) y el backend responde `403 not_authorized_couple_member`. El usuario puede ejecutar cierre de sesión global (`scope: 'global'`) revocando todos sus dispositivos activos.
+- **Avatares privados:** Las fotos de perfil se validan por MIME (`image/jpeg`, `image/png`, `image/webp`) y tamaño (`<= 2 MiB`), almacenándose en el bucket privado `avatars` y sirviéndose únicamente con URLs firmadas temporales (`createSignedUrl`).
 
 ---
 
-## 5. Política de Caché PWA y Control de Almacenamiento en Navegador
+## 3. Guardia Backend en Cloudflare Workers (`workers/auth/`)
 
-En dispositivos compartidos o móviles, cachear contenido íntimo en `CacheStorage` del Service Worker supone un riesgo grave de exposición tras cerrar sesión.
+Implementado en `workers/auth/verifyRequestAuth.ts`, `workers/auth/index.ts` y `workers/wrangler.toml` para blindar los endpoints `/api/auth/me`, `/api/auth/logout-audit` y las operaciones futuras de almacenamiento:
 
-- **Workbox restringido al _UI Shell_ público (`vite.config.ts`):**
-  - `globPatterns: ['**/*.{js,css,html,svg,woff2}']` cachea exclusivamente código estático compilado, estilos, fuentes e íconos de interfaz.
-  - `runtimeCaching: []` (vacío por diseño) y `navigateFallbackDenylist: [/^\/api\//, /^\/oauth\//]`.
-- **Prohibición de cachear datos privados:**
-  - Todo endpoint de Worker (`/api/*`, `/oauth/*`), respuestas JSON de metadatos, cartas, miniaturas firmadas y streams de fotos/videos incluyen obligatoriamente:
-    ```http
-    Cache-Control: private, no-store, no-cache, must-revalidate
-    Pragma: no-cache
-    ```
-- **Cierre de sesión limpio:** Al cerrar sesión se revoca el token local de Supabase, se limpian los stores de Pinia en memoria, se revocan `ObjectURL` activos (`URL.revokeObjectURL`) y se purga cualquier cola temporal en almacenamiento local del navegador.
+- **CORS restrictivo (`validateCorsOrigin`):** Solo autoriza orígenes explícitamente declarados en `ALLOWED_ORIGINS`, respondiendo `403` ante orígenes externos y adjuntando `Vary: Origin`.
+- **Limitación de tasa (`SlidingWindowRateLimiter`):** Ventana deslizante en memoria por IP/sujeto que frena abuso devolviendo `429 Too Many Requests` con cabecera `Retry-After`.
+- **Doble verificación en servidor:** Valida el Bearer JWT contra Supabase Auth (`/auth/v1/user`), comprueba el claim `aal` frente a factores MFA verificados y consulta la pertenencia real en `couple_members` (`user_1` / `user_2`).
+- **Resiliencia `$0` honesta:** `wrangler.toml` opera con `ZERO_BUDGET_MODE = "true"`, sin bindings de Cloudflare R2 ni crons artificiales; si detecta que el proyecto Supabase Free está en reposo (`project_paused`), devuelve `503 Service Unavailable` con diagnóstico explícito.
+- **No-cache y telemetría real (`Server-Timing`):** Toda respuesta privada incluye `Cache-Control: private, no-store` y mide tiempos reales con `performance.now()` (`authVerifyMs`, `membershipCheckMs`, `totalDurationMs`), expuestos en la cabecera estándar `Server-Timing`.
 
 ---
 
-## 6. Sanitización de Logs y Prevención XSS
+## 4. Tickets HMAC y Validación de Propiedad de Archivos (Fase 4)
 
-### 6.1 Redacción automática (`src/services/security/redactor.ts`)
+Ningún archivo multimedia en Google Drive o proveedor secundario tendrá enlaces públicos permanentes:
 
-Ningún log de consola, reporte de error o traza diagnóstica en cliente o Cloudflare Workers puede imprimir credenciales o enlaces sensibles en texto claro. El sanitizador redacta sistemáticamente:
+- **Tickets `HMAC-SHA256` de vida corta (`60–300 s`):** Vinculados a `sub` (`user_id`), `op` (`upload` | `read` | `stream`), `res` (`uploadSessionId` | `mediaId`), `iat`, `exp` y `jti`, verificados en tiempo constante con `crypto.subtle.verify('HMAC', ...)`.
+- **Verificación en servidor al cerrar subidas:** Antes de marcar una `upload_session` como completada, el Worker consultará directamente la API del proveedor verificando `trashed = false`, pertenencia a la carpeta administrada de ÁUREA (`drive.file`), `ownedByMe === true`, coincidencia exacta con `expected_bytes` y `mimeType` autorizado.
 
-- `access_token`, `refresh_token`, `id_token`, códigos OAuth (`code=`) y cabeceras `Authorization: Bearer ...`.
-- `TICKET_HMAC_SECRET`, `WORKER_TOKEN_ENCRYPTION_KEY`, `SUPABASE_SERVICE_ROLE_KEY` y parámetros `?ticket=` / `signature=`.
-- **URIs de subida reanudable de Google Drive** (`upload_id=` / `https://www.googleapis.com/upload/drive/...`), ya que actúan como capacidades temporales de escritura al portador.
-- Direcciones de correo electrónico personales (enmascaradas para diagnóstico seguro).
+---
 
-### 6.2 Prevención de inyección en UI
+## 5. Seguridad e Inmutabilidad de Cartas Selladas (`letters`)
 
-- La regla `vue/no-v-html: 'error'` está activa en ESLint 10: cualquier renderizado de texto de usuario o cartas debe pasar por interpolación segura de Vue o componentes estructurados sin inyección HTML cruda.
-- Despliegue con `Content-Security-Policy` (CSP) estricta sin `unsafe-eval` (habilitando `wasm-unsafe-eval` únicamente en la ruta/worker aislado cuando se cargue `FFmpeg.wasm` en Fase 6 si es requerido por el navegador).
+Impuesta directamente en PostgreSQL (`0002` y `0003`), sin depender de la interfaz cliente:
+
+1. **`draft` (Borrador):** Solo `author_user_id = auth.uid()` puede leer, editar o gestionar adjuntos; invisible para el otro miembro.
+2. **`sealed` antes de `now() >= unlock_at`:**
+   - Las políticas RLS sobre `letters` bloquean cualquier `SELECT` o `UPDATE` directo de filas selladas cuyo `unlock_at > now()`, ocultando `body_content` incluso si se manipula el reloj del navegador.
+   - Las políticas RLS sobre `storage_objects` (`object_role = 'letter_attachment'`) bloquean el acceso a los archivos adjuntos asociados hasta que `unlock_at <= now()`.
+   - Los miembros consultan únicamente metadatos proyectados del sobre mediante la RPC `list_couple_letter_envelopes(p_couple_id)`.
+3. **Cancelación auditable (`cancelled`):** Antes de `unlock_at`, solo el autor puede invocar `cancel_sealed_letter(p_letter_id)`, pasando el estado a `'cancelled'` sin permitir editar subrepticiamente el mensaje sellado original.
+4. **`unlocked` (`now() >= unlock_at`):** Cumplida la fecha en el reloj del servidor, carta y adjuntos quedan accesibles para ambos miembros de la pareja.
+
+---
+
+## 6. Política de Caché PWA, Sanitización de Logs y Prevención XSS
+
+- **Service Worker restringido al _UI Shell_ público (`vite.config.ts`):** `runtimeCaching: []` y exclusión de `/api/*` y `/oauth/*`. Ninguna foto privada, carta, miniatura firmada ni respuesta JSON autenticada se guarda en `CacheStorage` (`Cache-Control: private, no-store`).
+- **Redacción automática (`src/services/security/redactor.ts`):** Aplicada tanto en cliente como en los logs de auditoría de `workers/auth/`, enmascarando JWTs (`Bearer ...`), `access_token`, `refresh_token`, `SUPABASE_SERVICE_ROLE_KEY`, secretos HMAC, URIs reanudables de Google Drive y correos electrónicos.
+- **Defensa XSS:** Regla `vue/no-v-html: 'error'` activa en ESLint 10 y `Content-Security-Policy` sin `unsafe-eval`.
 
 ---
 
@@ -102,5 +78,4 @@ Ningún log de consola, reporte de error o traza diagnóstica en cliente o Cloud
 > [!CAUTION]
 > **Tolerancia cero y prohibición absoluta:** Queda estricta y terminantemente prohibido subir, almacenar, procesar o compartir cualquier imagen o material de abuso o explotación sexual infantil (**CSAM / CSAE**) o imágenes íntimas de menores de edad, así como cualquier otro contenido ilícito.
 
-- Los proveedores de infraestructura subyacentes (Google Drive, Cloudflare y Supabase) aplican sus propios sistemas legales de detección de hashes conocidos, cumplimiento normativo y bloqueo inmediato de cuentas ante material ilegal.
-- Cualquier violación de esta prohibición implica la revocación inmediata de credenciales, inhabilitación del sistema y sujeción a las obligaciones legales de reporte aplicables en cada jurisdicción.
+- Los proveedores subyacentes (Google Drive, Cloudflare y Supabase) aplican sus propios controles legales de detección y bloqueo inmediato de cuentas ante material ilícito, conllevando revocación inmediata de credenciales y reporte conforme a la ley aplicable.
