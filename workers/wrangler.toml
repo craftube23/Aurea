@@ -1,0 +1,44 @@
+# ==============================================================================
+# ÁUREA — Configuración de Cloudflare Workers (Fase 3 · Guardia Auth Backend)
+# Modo estricto de Presupuesto Objetivo $0 USD (Workers Free Plan)
+# ==============================================================================
+
+name = "aurea-auth-worker"
+main = "auth/index.ts"
+compatibility_date = "2026-04-01"
+workers_dev = true
+
+[alias]
+"@/services/security/redactor" = "../src/services/security/redactor.ts"
+"@/services/database/health" = "../src/services/database/health.ts"
+"@/types/auth" = "../src/types/auth.ts"
+
+# ==============================================================================
+# VARIABLES PÚBLICAS NO SENSIBLES
+# Solo configuración operativa pública. Jamás colocar claves privadas aquí.
+# ==============================================================================
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:4173"
+ZERO_BUDGET_MODE = "true"
+SUPABASE_URL = "https://your-project-ref.supabase.co"
+
+# ==============================================================================
+# SECRETOS EXCLUSIVOS DE SERVIDOR (NO DEFINIR EN ESTE ARCHIVO)
+# Se inyectan exclusivamente en el almacén cifrado de Cloudflare mediante CLI
+# (o en desarrollo local mediante `workers/.dev.vars` ignorado por Git):
+#
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+#   npx wrangler secret put WORKER_TOKEN_ENCRYPTION_KEY
+#   npx wrangler secret put TICKET_HMAC_SECRET
+#
+# NUNCA escribir SUPABASE_SERVICE_ROLE_KEY, WORKER_TOKEN_ENCRYPTION_KEY ni
+# TICKET_HMAC_SECRET en [vars] ni exponerlos con prefijo VITE_ al frontend.
+# ==============================================================================
+
+# ==============================================================================
+# GUARDARRAÍLES ARQUITECTÓNICOS $0 USD:
+# 1. PROHIBIDO declarar bindings [[r2_buckets]] (Cloudflare R2 exige registrar
+#    método de pago y permanece bloqueado en ZeroBudgetPolicy).
+# 2. PROHIBIDO declarar [triggers] / crons sintéticos de keepalive para evadir
+#    la pausa por inactividad de 7 días en Supabase Free Tier.
+# ==============================================================================
